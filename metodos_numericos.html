@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Métodos Numéricos</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c12;
+  --surface: #111318;
+  --surface2: #181b24;
+  --surface3: #1e2130;
+  --border: #242836;
+  --border2: #2e3347;
+  --accent: #3de8a0;
+  --accent-dim: rgba(61,232,160,0.12);
+  --accent2: #7c6fff;
+  --accent2-dim: rgba(124,111,255,0.12);
+  --accent3: #ff6b6b;
+  --accent4: #ffb547;
+  --accent4-dim: rgba(255,181,71,0.12);
+  --text: #e4e7f0;
+  --text2: #9da3b8;
+  --text3: #5c6380;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Plus Jakarta Sans', sans-serif;
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+}
+
+/* ─── HEADER ─── */
+header {
+  padding: 0 28px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 16px; font-weight: 600; color: #0a0c12;
+  flex-shrink: 0;
+}
+
+.header-title { font-size: 16px; font-weight: 700; }
+.header-title span { color: var(--accent); }
+.header-sub { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+.header-badge {
+  margin-left: auto;
+  background: var(--accent-dim);
+  color: var(--accent);
+  border: 1px solid rgba(61,232,160,0.2);
+  border-radius: 99px;
+  padding: 4px 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ─── LAYOUT ─── */
+.app { display: flex; flex: 1; overflow: hidden; height: calc(100vh - 60px); }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  width: 270px; min-width: 270px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+
+.sidebar::-webkit-scrollbar { width: 4px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+.sidebar-group { padding: 20px 12px 8px; }
+.sidebar-group-label {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--text3);
+  font-family: var(--mono);
+  font-weight: 600;
+  padding: 0 8px;
+  margin-bottom: 4px;
+}
+
+.method-btn {
+  width: 100%;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px;
+  background: transparent;
+  border: none; border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--text2);
+  font-family: var(--sans); font-size: 13px; font-weight: 500;
+  text-align: left;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.method-btn:hover { background: var(--surface2); color: var(--text); }
+.method-btn.active { background: var(--surface3); color: var(--text); }
+.method-btn.active::before {
+  content: '';
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 60%;
+  border-radius: 0 3px 3px 0;
+}
+.method-btn.active.tag-roots::before { background: var(--accent); }
+.method-btn.active.tag-system::before { background: var(--accent2); }
+.method-btn.active.tag-interp::before { background: var(--accent4); }
+.method-btn.active.tag-integ::before { background: #ff8cb3; }
+
+.method-btn-icon { font-size: 16px; flex-shrink: 0; }
+.method-btn-text { flex: 1; }
+.method-btn-name { font-size: 13px; font-weight: 500; }
+.method-btn-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+.tag-pill {
+  font-size: 9px; font-weight: 700; font-family: var(--mono);
+  padding: 2px 7px; border-radius: 99px; flex-shrink: 0;
+}
+.tag-roots  { background: rgba(61,232,160,0.1);  color: var(--accent); }
+.tag-system { background: rgba(124,111,255,0.1); color: var(--accent2); }
+.tag-interp { background: rgba(255,181,71,0.1);  color: var(--accent4); }
+.tag-integ  { background: rgba(255,140,179,0.1); color: #ff8cb3; }
+
+/* ─── MAIN ─── */
+.main {
+  flex: 1; overflow-y: auto;
+  padding: 28px 32px;
+  display: flex; flex-direction: column; gap: 20px;
+}
+.main::-webkit-scrollbar { width: 4px; }
+.main::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* ─── WELCOME ─── */
+.welcome {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  flex: 1; text-align: center; gap: 20px; padding: 40px 20px;
+}
+.welcome-glyph { font-size: 72px; line-height: 1; filter: drop-shadow(0 0 24px rgba(61,232,160,0.3)); }
+.welcome h2 { font-size: 30px; font-weight: 800; }
+.welcome p { color: var(--text2); font-size: 15px; max-width: 480px; line-height: 1.7; }
+
+.welcome-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  max-width: 620px; margin-top: 8px;
+}
+.welcome-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  cursor: pointer; text-align: left;
+  transition: all 0.15s;
+}
+.welcome-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(61,232,160,0.08); }
+.welcome-card-icon { font-size: 22px; }
+.welcome-card-name { font-size: 13px; font-weight: 700; margin-top: 8px; }
+.welcome-card-desc { font-size: 11px; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+
+/* ─── METHOD HEADER ─── */
+.method-head {
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+.method-hero {
+  display: flex; align-items: flex-start; gap: 14px;
+}
+
+.method-hero-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+
+.method-hero-name { font-size: 22px; font-weight: 800; line-height: 1; }
+.method-hero-desc { font-size: 13px; color: var(--text2); margin-top: 5px; line-height: 1.6; }
+
+/* ─── INFO BANNER ─── */
+.info-banner {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.info-banner-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.info-banner-body {}
+.info-banner-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text2); margin-bottom: 4px; }
+.info-banner-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* ─── USE CASE ─── */
+.use-cases {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.use-case-pill {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: 99px; padding: 5px 14px;
+  font-size: 12px; color: var(--text2);
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ─── STEPS ─── */
+.steps-header {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3);
+  font-family: var(--mono); margin-bottom: 16px;
+}
+
+/* ─── CARD ─── */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 22px;
+}
+.card-title {
+  font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text3); font-family: var(--mono);
+  margin-bottom: 18px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-step-num {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--surface3); border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--accent); font-weight: 700;
+}
+
+/* ─── FORM ─── */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.form-full { grid-column: 1 / -1; }
+
+.field { display: flex; flex-direction: column; gap: 7px; }
+.field-label {
+  font-size: 12px; font-weight: 600; color: var(--text2);
+  display: flex; align-items: center; gap: 7px;
+}
+.field-label-badge {
+  font-size: 9px; font-family: var(--mono); font-weight: 700;
+  background: var(--surface3); color: var(--text3);
+  border-radius: 4px; padding: 1px 6px;
+}
+.tooltip {
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--surface3); border: 1px solid var(--border2);
+  color: var(--text3); font-size: 10px;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: help; position: relative; font-weight: 700;
+}
+.tooltip:hover .tooltip-text {
+  opacity: 1; visibility: visible; transform: translateY(0);
+}
+.tooltip-text {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(4px);
+  background: var(--surface3); border: 1px solid var(--border2);
+  border-radius: 8px; padding: 8px 12px;
+  font-size: 12px; color: var(--text); line-height: 1.5;
+  width: 220px; font-weight: 400;
+  opacity: 0; visibility: hidden;
+  transition: all 0.15s; z-index: 300;
+  pointer-events: none; font-family: var(--sans);
+}
+
+input, textarea, select {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  color: var(--text);
+  font-family: var(--mono); font-size: 14px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  width: 100%;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(61,232,160,0.08);
+}
+input.has-error { border-color: var(--accent3) !important; box-shadow: 0 0 0 3px rgba(255,107,107,0.08) !important; }
+
+.field-hint {
+  font-size: 11px; color: var(--text3); line-height: 1.5;
+  display: flex; align-items: flex-start; gap: 5px;
+}
+.field-hint::before { content: '→'; color: var(--text3); flex-shrink: 0; }
+
+.field-example {
+  font-size: 11px; color: var(--accent);
+  font-family: var(--mono);
+  display: flex; align-items: center; gap: 5px;
+  cursor: pointer; width: fit-content;
+  padding: 3px 8px; border-radius: 4px;
+  background: var(--accent-dim); margin-top: 2px;
+  transition: opacity 0.15s;
+}
+.field-example:hover { opacity: 0.8; }
+
+/* ─── BUTTONS ─── */
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; align-items: center; }
+
+.btn {
+  padding: 11px 22px; border-radius: var(--radius-sm);
+  border: none; cursor: pointer;
+  font-family: var(--sans); font-size: 14px; font-weight: 600;
+  transition: all 0.15s; display: flex; align-items: center; gap: 7px;
+}
+.btn:hover { transform: translateY(-1px); opacity: 0.9; }
+.btn:active { transform: translateY(0); }
+
+.btn-primary { background: var(--accent); color: #0a0c12; }
+.btn-primary:hover { box-shadow: 0 4px 16px rgba(61,232,160,0.25); }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+.btn-ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+.btn-example { background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(61,232,160,0.2); }
+
+/* ─── ERROR MSG ─── */
+.error-msg {
+  display: none; background: rgba(255,107,107,0.07);
+  border: 1px solid rgba(255,107,107,0.3);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  color: #ff9090; font-size: 13px; line-height: 1.5;
+  margin-top: 14px;
+}
+.error-msg.visible { display: flex; gap: 10px; align-items: flex-start; }
+.error-msg::before { content: '⚠'; flex-shrink: 0; }
+
+.warn-msg {
+  display: none; background: rgba(255,181,71,0.07);
+  border: 1px solid rgba(255,181,71,0.25);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  color: #ffca7a; font-size: 12px; line-height: 1.5;
+  margin-top: 10px;
+}
+.warn-msg.visible { display: flex; gap: 8px; align-items: flex-start; }
+.warn-msg::before { content: 'ℹ'; flex-shrink: 0; }
+
+/* ─── RESULTS ─── */
+.results-box {
+  display: none; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.results-box.visible { display: block; }
+
+.results-top {
+  padding: 16px 20px; background: rgba(61,232,160,0.04);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.results-top-label {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--accent); font-family: var(--mono);
+}
+.result-main-value {
+  font-family: var(--mono); font-size: 20px; font-weight: 700;
+  color: var(--text); margin-top: 2px;
+}
+.result-badge-big {
+  background: var(--accent); color: #0a0c12;
+  border-radius: 10px; padding: 8px 18px;
+  font-family: var(--mono); font-size: 15px; font-weight: 700;
+}
+
+.stats-row { display: flex; border-bottom: 1px solid var(--border); }
+.stat { flex: 1; padding: 14px 20px; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; font-family: var(--mono); }
+.stat-value { font-size: 15px; font-weight: 700; font-family: var(--mono); color: var(--accent); margin-top: 5px; }
+
+.results-interpret {
+  padding: 12px 20px;
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--text2); line-height: 1.6;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.results-interpret::before { content: '💡'; flex-shrink: 0; }
+
+/* ─── TABLE ─── */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+th {
+  padding: 10px 14px; text-align: left;
+  background: var(--surface2); color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.8px; font-size: 9px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0;
+}
+td { padding: 9px 14px; border-bottom: 1px solid rgba(36,40,54,0.6); color: var(--text); }
+tr:last-child td { border-bottom: none; }
+tr.row-final td { background: rgba(61,232,160,0.06); color: var(--accent); }
+
+/* ─── FORMULA BOX ─── */
+.formula-box {
+  background: var(--surface2); border: 1px solid var(--border2);
+  border-radius: var(--radius-sm); padding: 12px 16px;
+  font-family: var(--mono); font-size: 13px; color: var(--accent);
+  display: flex; align-items: center; gap: 12px;
+}
+.formula-box-label { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; font-family: var(--mono); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 768px) {
+  .app { flex-direction: column; height: auto; }
+  .sidebar { width: 100%; min-width: 100%; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .sidebar-group { display: flex; flex-direction: row; flex-wrap: nowrap; padding: 8px 6px; }
+  .sidebar-group-label { display: none; }
+  .method-btn { white-space: nowrap; padding: 8px 10px; flex-shrink: 0; }
+  .method-btn-sub { display: none; }
+  .method-btn.active::before { display: none; }
+  .welcome-grid { grid-template-columns: 1fr 1fr; }
+  .stats-row { flex-wrap: wrap; }
+  .main { padding: 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">∫</div>
+  <div>
+    <div class="header-title">Métodos <span>Numéricos</span></div>
+    <div class="header-sub">Calculadora interactiva</div>
+  </div>
+  <div class="header-badge">9 métodos</div>
+</header>
+
+<div class="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-group">
+      <div class="sidebar-group-label">Encontrar raíces</div>
+      <button class="method-btn tag-roots" onclick="selectMethod('biseccion')">
+        <span class="method-btn-icon">📐</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Bisección</div>
+          <div class="method-btn-sub">Divide y vencerás</div>
+        </span>
+        <span class="tag-pill tag-roots">Raíz</span>
+      </button>
+      <button class="method-btn tag-roots" onclick="selectMethod('falsaposicion')">
+        <span class="method-btn-icon">📏</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Falsa Posición</div>
+          <div class="method-btn-sub">Interpolación lineal</div>
+        </span>
+        <span class="tag-pill tag-roots">Raíz</span>
+      </button>
+      <button class="method-btn tag-roots" onclick="selectMethod('newton')">
+        <span class="method-btn-icon">🔬</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Newton-Raphson</div>
+          <div class="method-btn-sub">Usa la derivada</div>
+        </span>
+        <span class="tag-pill tag-roots">Raíz</span>
+      </button>
+      <button class="method-btn tag-roots" onclick="selectMethod('secante')">
+        <span class="method-btn-icon">📉</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Secante</div>
+          <div class="method-btn-sub">Sin derivadas</div>
+        </span>
+        <span class="tag-pill tag-roots">Raíz</span>
+      </button>
+      <button class="method-btn tag-roots" onclick="selectMethod('puntofijo')">
+        <span class="method-btn-icon">🎯</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Punto Fijo</div>
+          <div class="method-btn-sub">Iteración directa</div>
+        </span>
+        <span class="tag-pill tag-roots">Raíz</span>
+      </button>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-label">Sistemas lineales</div>
+      <button class="method-btn tag-system" onclick="selectMethod('gaussseidel')">
+        <span class="method-btn-icon">🔢</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Gauss-Seidel</div>
+          <div class="method-btn-sub">Iterativo</div>
+        </span>
+        <span class="tag-pill tag-system">Sistema</span>
+      </button>
+      <button class="method-btn tag-system" onclick="selectMethod('gauss')">
+        <span class="method-btn-icon">🧮</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Eliminación Gauss</div>
+          <div class="method-btn-sub">Directo</div>
+        </span>
+        <span class="tag-pill tag-system">Sistema</span>
+      </button>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-label">Interpolación</div>
+      <button class="method-btn tag-interp" onclick="selectMethod('lagrange')">
+        <span class="method-btn-icon">🌊</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Lagrange</div>
+          <div class="method-btn-sub">Entre puntos</div>
+        </span>
+        <span class="tag-pill tag-interp">Interp.</span>
+      </button>
+    </div>
+    <div class="sidebar-group">
+      <div class="sidebar-group-label">Integración</div>
+      <button class="method-btn tag-integ" onclick="selectMethod('trapecio')">
+        <span class="method-btn-icon">📦</span>
+        <span class="method-btn-text">
+          <div class="method-btn-name">Trapecio</div>
+          <div class="method-btn-sub">Área bajo la curva</div>
+        </span>
+        <span class="tag-pill tag-integ">Integ.</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main" id="main-content">
+    <div class="welcome">
+      <div class="welcome-glyph">∑</div>
+      <h2>Calculadora de Métodos Numéricos</h2>
+      <p>Selecciona un método del menú izquierdo o elige una categoría aquí abajo. Cada método incluye explicaciones, ejemplos listos para usar y guías paso a paso.</p>
+      <div class="welcome-grid">
+        <div class="welcome-card" onclick="selectMethod('biseccion')">
+          <div class="welcome-card-icon">📐</div>
+          <div class="welcome-card-name">Bisección</div>
+          <div class="welcome-card-desc">Encuentra donde f(x)=0 en un intervalo</div>
+        </div>
+        <div class="welcome-card" onclick="selectMethod('newton')">
+          <div class="welcome-card-icon">🔬</div>
+          <div class="welcome-card-name">Newton-Raphson</div>
+          <div class="welcome-card-desc">Raíces con convergencia rápida</div>
+        </div>
+        <div class="welcome-card" onclick="selectMethod('lagrange')">
+          <div class="welcome-card-icon">🌊</div>
+          <div class="welcome-card-name">Lagrange</div>
+          <div class="welcome-card-desc">Interpola valores entre puntos</div>
+        </div>
+        <div class="welcome-card" onclick="selectMethod('gaussseidel')">
+          <div class="welcome-card-icon">🔢</div>
+          <div class="welcome-card-name">Gauss-Seidel</div>
+          <div class="welcome-card-desc">Resuelve sistemas de ecuaciones</div>
+        </div>
+        <div class="welcome-card" onclick="selectMethod('trapecio')">
+          <div class="welcome-card-icon">📦</div>
+          <div class="welcome-card-name">Trapecio</div>
+          <div class="welcome-card-desc">Calcula integrales numéricamente</div>
+        </div>
+        <div class="welcome-card" onclick="selectMethod('gauss')">
+          <div class="welcome-card-icon">🧮</div>
+          <div class="welcome-card-name">Gauss Directo</div>
+          <div class="welcome-card-desc">Sistemas lineales paso a paso</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────
+function evalFn(expr, x) {
+  try {
+    let e = expr
+      .replace(/\^/g, '**')
+      .replace(/\bsin\b/g,'Math.sin').replace(/\bcos\b/g,'Math.cos')
+      .replace(/\btan\b/g,'Math.tan').replace(/\bsqrt\b/g,'Math.sqrt')
+      .replace(/\blog\b/g,'Math.log').replace(/\bexp\b/g,'Math.exp')
+      .replace(/\babs\b/g,'Math.abs').replace(/\bpi\b/g,'Math.PI')
+      .replace(/\be\b/g,'Math.E');
+    return Function('x', `"use strict"; return (${e})`)(x);
+  } catch { return NaN; }
+}
+
+function evalFnDeriv(expr, x) {
+  const h = 1e-7;
+  return (evalFn(expr, x+h) - evalFn(expr, x-h)) / (2*h);
+}
+
+function fmt(n, d=8) {
+  if (isNaN(n)||!isFinite(n)) return '—';
+  return parseFloat(n.toFixed(d)).toString();
+}
+
+function $(id) { return document.getElementById(id); }
+function setErr(id, msg) { const e=$(id); e.innerHTML=msg; e.classList.add('visible'); }
+function clearErr(id) { const e=$(id); if(e){e.textContent='';e.classList.remove('visible');} }
+function setWarn(id, msg) { const e=$(id); if(e){e.textContent=msg;e.classList.add('visible');} }
+function clearWarn(id) { const e=$(id); if(e){e.textContent='';e.classList.remove('visible');} }
+function showResults(id) { $(id).classList.add('visible'); }
+function hideResults(id) { const e=$(id); if(e) e.classList.remove('visible'); }
+function markErr(id) { const e=$(id); if(e) e.classList.add('has-error'); }
+function clearMark(...ids) { ids.forEach(id=>{const e=$(id);if(e)e.classList.remove('has-error');}); }
+
+function selectMethod(name) {
+  document.querySelectorAll('.method-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.method-btn').forEach(b=>{
+    if(b.getAttribute('onclick').includes(`'${name}'`)) b.classList.add('active');
+  });
+  const R = {biseccion:rBisec,falsaposicion:rFalsaPos,newton:rNewton,secante:rSecante,
+             puntofijo:rPuntoFijo,gaussseidel:rGaussSeidel,gauss:rGauss,lagrange:rLagrange,trapecio:rTrapecio};
+  if(R[name]) R[name]();
+}
+
+function tooltip(text) {
+  return `<span class="tooltip">?<span class="tooltip-text">${text}</span></span>`;
+}
+
+function methodHead(icon, bg, name, desc, formula, useWhen, realWorld) {
+  return `
+  <div class="method-head">
+    <div class="method-hero">
+      <div class="method-hero-icon" style="background:${bg}">${icon}</div>
+      <div>
+        <div class="method-hero-name">${name}</div>
+        <div class="method-hero-desc">${desc}</div>
+      </div>
+    </div>
+    <div class="info-banner">
+      <div class="info-banner-icon">🧭</div>
+      <div class="info-banner-body">
+        <div class="info-banner-title">¿Cuándo usar este método?</div>
+        <div class="info-banner-text">${useWhen}</div>
+      </div>
+    </div>
+    ${realWorld?`<div class="use-cases"><span style="font-size:11px;color:var(--text3);margin-top:2px">Ejemplos reales:</span>${realWorld.map(s=>`<div class="use-case-pill">🔹 ${s}</div>`).join('')}</div>`:''}
+    ${formula?`<div class="formula-box"><div><div class="formula-box-label">Fórmula principal</div><div>${formula}</div></div></div>`:''}
+  </div>`;
+}
+
+// ─────────────────────────────────────────────
+// 1. BISECCIÓN
+// ─────────────────────────────────────────────
+function rBisec() {
+  $('main-content').innerHTML = methodHead('📐','rgba(61,232,160,0.15)','Método de Bisección',
+    'Dado una función f(x), busca el valor de x donde la función vale cero. Requiere un intervalo [a,b] donde f cambia de signo.',
+    'x<sub>r</sub> = (a + b) / 2',
+    ['¿Cuánto mide la raíz cuadrada de 5?','¿Cuándo se hace cero este proceso químico?','Temperatura de equilibrio en un sistema'],
+    ['Lento pero siempre converge','Necesita que f(a) y f(b) tengan signos opuestos']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Ingresa los datos</div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <div class="field-label">Función f(x) ${tooltip('Escribe la ecuación en términos de x. El método buscará donde esta función vale cero.')}</div>
+        <input id="b-fx" placeholder="Ej: x^3 - x - 2" value="x^3 - x - 2">
+        <div class="field-hint">Operadores: +, -, *, /, ^ (potencia). Funciones: sin, cos, sqrt, exp, log</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Límite inferior a ${tooltip('Extremo izquierdo del intervalo. f(a) y f(b) deben tener signos opuestos para garantizar que haya una raíz entre ellos.')}</div>
+        <input id="b-a" type="number" step="any" value="1">
+        <div class="field-hint">El valor de f(a) debe tener signo contrario a f(b)</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Límite superior b ${tooltip('Extremo derecho del intervalo.')}</div>
+        <input id="b-b" type="number" step="any" value="2">
+      </div>
+      <div class="field">
+        <div class="field-label">Tolerancia ${tooltip('Qué tan preciso quieres el resultado. 0.0001 significa error menor al 0.01%. Valores más pequeños = más iteraciones.')}</div>
+        <input id="b-tol" type="number" step="any" value="0.0001">
+        <div class="field-hint">Generalmente 0.0001 es suficiente</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Máx. iteraciones ${tooltip('Número máximo de veces que el método repite el cálculo. El método se detiene antes si ya converge.')}</div>
+        <input id="b-maxiter" type="number" step="1" value="100">
+      </div>
+    </div>
+    <div class="error-msg" id="b-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcBisec()">▶ Calcular raíz</button>
+      <button class="btn btn-example" onclick="exBisec()">📥 Cargar ejemplo</button>
+      <button class="btn btn-ghost" onclick="rBisec()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="b-results">
+    <div class="results-top">
+      <div>
+        <div class="results-top-label">Raíz encontrada</div>
+        <div class="result-main-value" id="b-root">—</div>
+      </div>
+      <div class="result-badge-big" id="b-badge">x ≈ —</div>
+    </div>
+    <div class="results-interpret" id="b-interpret"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Raíz x</div><div class="stat-value" id="b-root2">—</div></div>
+      <div class="stat"><div class="stat-label">f(raíz)</div><div class="stat-value" id="b-froot">—</div></div>
+      <div class="stat"><div class="stat-label">Iteraciones</div><div class="stat-value" id="b-iters">—</div></div>
+      <div class="stat"><div class="stat-label">Error final</div><div class="stat-value" id="b-errval">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>a</th><th>b</th><th>x<sub>r</sub></th><th>f(a)</th><th>f(x<sub>r</sub>)</th><th>Error %</th></tr></thead>
+      <tbody id="b-table"></tbody></table>
+    </div>
+  </div>`;
+}
+
+function exBisec() {
+  $('b-fx').value='x^3 - x - 2';
+  $('b-a').value='1'; $('b-b').value='2';
+  $('b-tol').value='0.0001'; $('b-maxiter').value='100';
+}
+
+function calcBisec() {
+  clearMark('b-fx','b-a','b-b','b-tol','b-maxiter');
+  clearErr('b-err'); hideResults('b-results');
+
+  const fx=$('b-fx').value.trim();
+  const a0=parseFloat($('b-a').value), b0=parseFloat($('b-b').value);
+  const tol=parseFloat($('b-tol').value), maxI=parseInt($('b-maxiter').value);
+
+  if(!fx){setErr('b-err','Ingresa la función f(x), por ejemplo: x^3 - x - 2');markErr('b-fx');return;}
+  if(isNaN(a0)){setErr('b-err','El límite inferior (a) debe ser un número.');markErr('b-a');return;}
+  if(isNaN(b0)){setErr('b-err','El límite superior (b) debe ser un número.');markErr('b-b');return;}
+  if(a0>=b0){setErr('b-err','El límite inferior (a) debe ser menor que el superior (b). Ej: a=1, b=2');markErr('b-a');markErr('b-b');return;}
+  if(isNaN(tol)||tol<=0){setErr('b-err','La tolerancia debe ser un número positivo, por ejemplo 0.0001.');markErr('b-tol');return;}
+  if(isNaN(maxI)||maxI<1){setErr('b-err','El máximo de iteraciones debe ser al menos 1.');markErr('b-maxiter');return;}
+
+  const fa0=evalFn(fx,a0), fb0=evalFn(fx,b0);
+  if(isNaN(fa0)||isNaN(fb0)){setErr('b-err','No se pudo evaluar la función. Verifica que esté bien escrita. Ejemplo válido: x^3 - x - 2');markErr('b-fx');return;}
+  if(fa0*fb0>0){setErr('b-err',`f(${a0}) = ${fmt(fa0,4)} y f(${b0}) = ${fmt(fb0,4)} tienen el mismo signo (+/+) o (−/−). Debes elegir un intervalo donde la función cambie de signo (uno positivo, uno negativo).`);return;}
+
+  let a=a0,b=b0,rows=[],xr=0,xrp=0,err=100;
+  for(let i=1;i<=maxI;i++){
+    xrp=xr; xr=(a+b)/2;
+    const fxr=evalFn(fx,xr), fa=evalFn(fx,a);
+    err=i>1?Math.abs((xr-xrp)/xr)*100:100;
+    rows.push({i,a,b,xr,fa,fxr,err});
+    if(Math.abs(fxr)<1e-15||err<tol) break;
+    if(fa*fxr<0) b=xr; else a=xr;
+  }
+
+  const L=rows[rows.length-1];
+  $('b-root').textContent=fmt(L.xr);
+  $('b-root2').textContent=fmt(L.xr);
+  $('b-badge').textContent=`x ≈ ${fmt(L.xr,6)}`;
+  $('b-froot').textContent=fmt(L.fxr);
+  $('b-iters').textContent=rows.length;
+  $('b-errval').textContent=fmt(L.err,4)+'%';
+  $('b-interpret').textContent=`La raíz encontrada es x ≈ ${fmt(L.xr,6)}. Esto significa que f(${fmt(L.xr,4)}) ≈ ${fmt(L.fxr,6)}, lo cual es muy cercano a cero. El método necesitó ${rows.length} iteraciones para converger con un error del ${fmt(L.err,4)}%.`;
+  $('b-table').innerHTML=rows.map((r,i)=>`
+    <tr ${i===rows.length-1?'class="row-final"':''}>
+      <td>${r.i}</td><td>${fmt(r.a,6)}</td><td>${fmt(r.b,6)}</td>
+      <td>${fmt(r.xr,8)}</td><td>${fmt(r.fa,6)}</td><td>${fmt(r.fxr,8)}</td>
+      <td>${i===0?'—':fmt(r.err,4)+'%'}</td>
+    </tr>`).join('');
+  showResults('b-results');
+}
+
+// ─────────────────────────────────────────────
+// 2. FALSA POSICIÓN
+// ─────────────────────────────────────────────
+function rFalsaPos() {
+  $('main-content').innerHTML = methodHead('📏','rgba(61,232,160,0.12)','Falsa Posición (Regula Falsi)',
+    'Similar a Bisección, pero en lugar de tomar el punto medio, usa una línea recta entre los extremos para estimar la raíz. Esto lo hace más rápido en muchos casos.',
+    'x<sub>r</sub> = b − f(b)·(a−b) / (f(a)−f(b))',
+    ['Más rápido que bisección para funciones suaves'],
+    ['Requiere que f(a) y f(b) tengan signos opuestos','Puede ser lento si la función es muy curva']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Ingresa los datos</div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <div class="field-label">Función f(x) ${tooltip('La función cuya raíz buscas. Donde f(x) = 0.')}</div>
+        <input id="fp-fx" value="x^3 - x - 2">
+      </div>
+      <div class="field">
+        <div class="field-label">Límite inferior a ${tooltip('f(a) y f(b) deben tener signos contrarios.')}</div>
+        <input id="fp-a" type="number" step="any" value="1">
+      </div>
+      <div class="field">
+        <div class="field-label">Límite superior b</div>
+        <input id="fp-b" type="number" step="any" value="2">
+      </div>
+      <div class="field">
+        <div class="field-label">Tolerancia ${tooltip('Error máximo aceptable. Usa 0.0001 para 4 decimales de precisión.')}</div>
+        <input id="fp-tol" type="number" step="any" value="0.0001">
+      </div>
+      <div class="field">
+        <div class="field-label">Máx. iteraciones</div>
+        <input id="fp-maxiter" type="number" step="1" value="100">
+      </div>
+    </div>
+    <div class="error-msg" id="fp-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcFP()">▶ Calcular raíz</button>
+      <button class="btn btn-example" onclick="()=>{$('fp-fx').value='x^3-x-2';$('fp-a').value=1;$('fp-b').value=2;}">📥 Ejemplo</button>
+      <button class="btn btn-ghost" onclick="rFalsaPos()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="fp-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Raíz encontrada</div><div class="result-main-value" id="fp-root">—</div></div>
+      <div class="result-badge-big" id="fp-badge">x ≈ —</div>
+    </div>
+    <div class="results-interpret" id="fp-interpret"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Raíz x</div><div class="stat-value" id="fp-root2">—</div></div>
+      <div class="stat"><div class="stat-label">f(raíz)</div><div class="stat-value" id="fp-froot">—</div></div>
+      <div class="stat"><div class="stat-label">Iteraciones</div><div class="stat-value" id="fp-iters">—</div></div>
+      <div class="stat"><div class="stat-label">Error final</div><div class="stat-value" id="fp-errval">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>a</th><th>b</th><th>x<sub>r</sub></th><th>f(x<sub>r</sub>)</th><th>Error %</th></tr></thead>
+      <tbody id="fp-table"></tbody></table>
+    </div>
+  </div>`;
+}
+
+function calcFP() {
+  clearErr('fp-err'); hideResults('fp-results');
+  const fx=$('fp-fx').value.trim();
+  const a0=parseFloat($('fp-a').value), b0=parseFloat($('fp-b').value);
+  const tol=parseFloat($('fp-tol').value), maxI=parseInt($('fp-maxiter').value);
+
+  if(!fx){setErr('fp-err','Ingresa la función f(x).');return;}
+  if(isNaN(a0)||isNaN(b0)){setErr('fp-err','Los límites deben ser números válidos.');return;}
+  if(a0>=b0){setErr('fp-err','a debe ser menor que b.');return;}
+  if(isNaN(tol)||tol<=0){setErr('fp-err','La tolerancia debe ser positiva, ej: 0.0001');return;}
+
+  const fa0=evalFn(fx,a0), fb0=evalFn(fx,b0);
+  if(isNaN(fa0)||isNaN(fb0)){setErr('fp-err','No se pudo evaluar la función. Verifica la expresión.');return;}
+  if(fa0*fb0>0){setErr('fp-err',`f(${a0})=${fmt(fa0,4)} y f(${b0})=${fmt(fb0,4)} tienen el mismo signo. Elige un intervalo donde f cambie de positivo a negativo (o viceversa).`);return;}
+
+  let a=a0,b=b0,rows=[],xr=0,xrp=0;
+  for(let i=1;i<=maxI;i++){
+    xrp=xr;
+    const fa=evalFn(fx,a), fb=evalFn(fx,b);
+    if(fa===fb){setErr('fp-err','f(a)=f(b): división por cero.');return;}
+    xr=b-fb*(a-b)/(fa-fb);
+    const fxr=evalFn(fx,xr);
+    const err=i>1?Math.abs((xr-xrp)/xr)*100:100;
+    rows.push({i,a,b,xr,fxr,err});
+    if(Math.abs(fxr)<1e-15||err<tol) break;
+    if(fa*fxr<0) b=xr; else a=xr;
+  }
+  const L=rows[rows.length-1];
+  $('fp-root').textContent=fmt(L.xr);
+  $('fp-root2').textContent=fmt(L.xr);
+  $('fp-badge').textContent=`x ≈ ${fmt(L.xr,6)}`;
+  $('fp-froot').textContent=fmt(L.fxr);
+  $('fp-iters').textContent=rows.length;
+  $('fp-errval').textContent=fmt(L.err,4)+'%';
+  $('fp-interpret').textContent=`Raíz hallada en x ≈ ${fmt(L.xr,6)} tras ${rows.length} iteraciones. f(${fmt(L.xr,4)}) ≈ ${fmt(L.fxr,6)}, que es prácticamente cero.`;
+  $('fp-table').innerHTML=rows.map((r,i)=>`
+    <tr ${i===rows.length-1?'class="row-final"':''}>
+      <td>${r.i}</td><td>${fmt(r.a,6)}</td><td>${fmt(r.b,6)}</td>
+      <td>${fmt(r.xr,8)}</td><td>${fmt(r.fxr,8)}</td>
+      <td>${i===0?'—':fmt(r.err,4)+'%'}</td>
+    </tr>`).join('');
+  showResults('fp-results');
+}
+
+// ─────────────────────────────────────────────
+// 3. NEWTON-RAPHSON
+// ─────────────────────────────────────────────
+function rNewton() {
+  $('main-content').innerHTML = methodHead('🔬','rgba(124,111,255,0.15)','Newton-Raphson',
+    'Usa la derivada (pendiente) de la función para acercarse rápidamente a la raíz. Es uno de los métodos más rápidos, pero necesita un buen punto de partida.',
+    'x<sub>i+1</sub> = x<sub>i</sub> − f(x<sub>i</sub>) / f\'(x<sub>i</sub>)',
+    ['Muy rápido (convergencia cuadrática)','La derivada se calcula automáticamente'],
+    ['Puede fallar si empiezas en un punto donde f\'(x)≈0','Sensible al valor inicial']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Ingresa los datos</div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <div class="field-label">Función f(x) ${tooltip('La función cuya raíz buscas. La derivada se calcula automáticamente de forma numérica.')}</div>
+        <input id="nr-fx" value="x^3 - x - 2">
+        <div class="field-hint">Funciones válidas: sin, cos, sqrt, exp, log, abs, pi</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Valor inicial x₀ ${tooltip('Punto de partida. Elige un valor cerca de donde crees que está la raíz. Si no sabes, prueba con 0, 1 o 2.')}</div>
+        <input id="nr-x0" type="number" step="any" value="1.5">
+        <div class="field-hint">Prueba con un valor cercano a la raíz esperada</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Tolerancia ${tooltip('Error aceptable. 0.0001 = precisión de 4 decimales.')}</div>
+        <input id="nr-tol" type="number" step="any" value="0.0001">
+      </div>
+      <div class="field">
+        <div class="field-label">Máx. iteraciones</div>
+        <input id="nr-maxiter" type="number" step="1" value="100">
+      </div>
+    </div>
+    <div class="error-msg" id="nr-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcNewton()">▶ Calcular raíz</button>
+      <button class="btn btn-example" onclick="()=>{$('nr-fx').value='x^3-x-2';$('nr-x0').value=1.5;}">📥 Ejemplo</button>
+      <button class="btn btn-ghost" onclick="rNewton()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="nr-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Raíz encontrada</div><div class="result-main-value" id="nr-root">—</div></div>
+      <div class="result-badge-big" id="nr-badge">x ≈ —</div>
+    </div>
+    <div class="results-interpret" id="nr-interpret"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Raíz x</div><div class="stat-value" id="nr-root2">—</div></div>
+      <div class="stat"><div class="stat-label">f(raíz)</div><div class="stat-value" id="nr-froot">—</div></div>
+      <div class="stat"><div class="stat-label">Iteraciones</div><div class="stat-value" id="nr-iters">—</div></div>
+      <div class="stat"><div class="stat-label">Error final</div><div class="stat-value" id="nr-errval">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>x<sub>i</sub></th><th>f(x<sub>i</sub>)</th><th>f'(x<sub>i</sub>)</th><th>x<sub>i+1</sub></th><th>Error %</th></tr></thead>
+      <tbody id="nr-table"></tbody></table>
+    </div>
+  </div>`;
+}
+
+function calcNewton() {
+  clearErr('nr-err'); hideResults('nr-results');
+  const fx=$('nr-fx').value.trim();
+  const x0=parseFloat($('nr-x0').value);
+  const tol=parseFloat($('nr-tol').value);
+  const maxI=parseInt($('nr-maxiter').value);
+
+  if(!fx){setErr('nr-err','Ingresa la función f(x).');return;}
+  if(isNaN(x0)){setErr('nr-err','El valor inicial x₀ debe ser un número. Prueba con 1 o 1.5');return;}
+  if(isNaN(tol)||tol<=0){setErr('nr-err','La tolerancia debe ser positiva, ej: 0.0001');return;}
+
+  let xi=x0, rows=[];
+  for(let i=1;i<=maxI;i++){
+    const fxi=evalFn(fx,xi), fpxi=evalFnDeriv(fx,xi);
+    if(isNaN(fxi)||isNaN(fpxi)){setErr('nr-err','La función no pudo evaluarse. Revisa la expresión.');return;}
+    if(Math.abs(fpxi)<1e-12){setErr('nr-err',`La derivada es ≈ 0 en x=${fmt(xi,4)}. El método no puede continuar. Intenta con un x₀ diferente.`);return;}
+    const xnew=xi-fxi/fpxi;
+    const err=i>1?Math.abs((xnew-xi)/xnew)*100:100;
+    rows.push({i,xi,fxi,fpxi,xnew,err});
+    const done=err<tol;
+    xi=xnew;
+    if(done||Math.abs(fxi)<1e-15) break;
+  }
+  const L=rows[rows.length-1];
+  $('nr-root').textContent=fmt(L.xnew);
+  $('nr-root2').textContent=fmt(L.xnew);
+  $('nr-badge').textContent=`x ≈ ${fmt(L.xnew,6)}`;
+  $('nr-froot').textContent=fmt(evalFn(fx,L.xnew));
+  $('nr-iters').textContent=rows.length;
+  $('nr-errval').textContent=fmt(L.err,4)+'%';
+  $('nr-interpret').textContent=`Newton-Raphson convergió en solo ${rows.length} iteraciones — muy eficiente. La raíz es x ≈ ${fmt(L.xnew,6)}, donde f(x) ≈ ${fmt(evalFn(fx,L.xnew),8)}.`;
+  $('nr-table').innerHTML=rows.map((r,i)=>`
+    <tr ${i===rows.length-1?'class="row-final"':''}>
+      <td>${r.i}</td><td>${fmt(r.xi,8)}</td><td>${fmt(r.fxi,8)}</td>
+      <td>${fmt(r.fpxi,8)}</td><td>${fmt(r.xnew,8)}</td>
+      <td>${i===0?'—':fmt(r.err,4)+'%'}</td>
+    </tr>`).join('');
+  showResults('nr-results');
+}
+
+// ─────────────────────────────────────────────
+// 4. SECANTE
+// ─────────────────────────────────────────────
+function rSecante() {
+  $('main-content').innerHTML = methodHead('📉','rgba(61,232,160,0.10)','Método de la Secante',
+    'Como Newton-Raphson pero sin necesitar calcular la derivada. Usa dos puntos anteriores para aproximar la pendiente.',
+    'x<sub>i+1</sub> = x<sub>i</sub> − f(x<sub>i</sub>)·(x<sub>i</sub>−x<sub>i-1</sub>) / (f(x<sub>i</sub>)−f(x<sub>i-1</sub>))',
+    ['Buena alternativa cuando la derivada es difícil de calcular'],
+    ['Necesita dos puntos iniciales','No garantiza convergencia como bisección']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Ingresa los datos</div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <div class="field-label">Función f(x)</div>
+        <input id="sc-fx" value="x^3 - x - 2">
+      </div>
+      <div class="field">
+        <div class="field-label">Primer punto x₀ ${tooltip('Punto de partida 1. No tiene que ser cercano a la raíz, pero ayuda.')}</div>
+        <input id="sc-x0" type="number" step="any" value="1">
+      </div>
+      <div class="field">
+        <div class="field-label">Segundo punto x₁ ${tooltip('Punto de partida 2. Debe ser diferente de x₀.')}</div>
+        <input id="sc-x1" type="number" step="any" value="2">
+      </div>
+      <div class="field">
+        <div class="field-label">Tolerancia</div>
+        <input id="sc-tol" type="number" step="any" value="0.0001">
+      </div>
+      <div class="field">
+        <div class="field-label">Máx. iteraciones</div>
+        <input id="sc-maxiter" type="number" step="1" value="100">
+      </div>
+    </div>
+    <div class="error-msg" id="sc-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcSec()">▶ Calcular raíz</button>
+      <button class="btn btn-ghost" onclick="rSecante()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="sc-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Raíz encontrada</div><div class="result-main-value" id="sc-root">—</div></div>
+      <div class="result-badge-big" id="sc-badge">x ≈ —</div>
+    </div>
+    <div class="results-interpret" id="sc-interpret"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Raíz x</div><div class="stat-value" id="sc-root2">—</div></div>
+      <div class="stat"><div class="stat-label">f(raíz)</div><div class="stat-value" id="sc-froot">—</div></div>
+      <div class="stat"><div class="stat-label">Iteraciones</div><div class="stat-value" id="sc-iters">—</div></div>
+      <div class="stat"><div class="stat-label">Error final</div><div class="stat-value" id="sc-errval">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>x<sub>i-1</sub></th><th>x<sub>i</sub></th><th>x<sub>i+1</sub></th><th>f(x<sub>i+1</sub>)</th><th>Error %</th></tr></thead>
+      <tbody id="sc-table"></tbody></table>
+    </div>
+  </div>`;
+}
+
+function calcSec() {
+  clearErr('sc-err'); hideResults('sc-results');
+  const fx=$('sc-fx').value.trim();
+  const x0=parseFloat($('sc-x0').value), x1=parseFloat($('sc-x1').value);
+  const tol=parseFloat($('sc-tol').value), maxI=parseInt($('sc-maxiter').value);
+
+  if(!fx){setErr('sc-err','Ingresa la función f(x).');return;}
+  if(isNaN(x0)||isNaN(x1)){setErr('sc-err','Los dos puntos iniciales deben ser números.');return;}
+  if(x0===x1){setErr('sc-err','x₀ y x₁ deben ser distintos.');return;}
+  if(isNaN(tol)||tol<=0){setErr('sc-err','Tolerancia debe ser positiva.');return;}
+
+  let xp=x0, xc=x1, rows=[];
+  for(let i=1;i<=maxI;i++){
+    const fp=evalFn(fx,xp), fc=evalFn(fx,xc);
+    if(isNaN(fp)||isNaN(fc)){setErr('sc-err','La función no pudo evaluarse.');return;}
+    const denom=fc-fp;
+    if(Math.abs(denom)<1e-12){setErr('sc-err','f(xᵢ) ≈ f(xᵢ₋₁): división por cero. Prueba con otros puntos iniciales.');return;}
+    const xnew=xc-fc*(xc-xp)/denom;
+    const fn=evalFn(fx,xnew);
+    const err=Math.abs((xnew-xc)/(xnew||1))*100;
+    rows.push({i,xp,xc,xnew,fn,err});
+    xp=xc; xc=xnew;
+    if(err<tol||Math.abs(fn)<1e-15) break;
+  }
+  const L=rows[rows.length-1];
+  $('sc-root').textContent=fmt(L.xnew);
+  $('sc-root2').textContent=fmt(L.xnew);
+  $('sc-badge').textContent=`x ≈ ${fmt(L.xnew,6)}`;
+  $('sc-froot').textContent=fmt(L.fn);
+  $('sc-iters').textContent=rows.length;
+  $('sc-errval').textContent=fmt(L.err,4)+'%';
+  $('sc-interpret').textContent=`Raíz encontrada en x ≈ ${fmt(L.xnew,6)} con ${rows.length} iteraciones. f(${fmt(L.xnew,4)}) ≈ ${fmt(L.fn,8)}.`;
+  $('sc-table').innerHTML=rows.map((r,i)=>`
+    <tr ${i===rows.length-1?'class="row-final"':''}>
+      <td>${r.i}</td><td>${fmt(r.xp,6)}</td><td>${fmt(r.xc,6)}</td>
+      <td>${fmt(r.xnew,8)}</td><td>${fmt(r.fn,8)}</td><td>${fmt(r.err,4)}%</td>
+    </tr>`).join('');
+  showResults('sc-results');
+}
+
+// ─────────────────────────────────────────────
+// 5. PUNTO FIJO
+// ─────────────────────────────────────────────
+function rPuntoFijo() {
+  $('main-content').innerHTML = methodHead('🎯','rgba(61,232,160,0.10)','Método de Punto Fijo',
+    'Reescribe la ecuación f(x)=0 como x=g(x), luego itera: partiendo de x₀, calcula x₁=g(x₀), x₂=g(x₁), etc. hasta que los valores se estabilicen.',
+    'x<sub>i+1</sub> = g(x<sub>i</sub>)',
+    ['Útil cuando se puede despejar x fácilmente de la ecuación'],
+    ['Tú debes despejar x manualmente para formar g(x)','No siempre converge: depende de cómo despejes']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Ingresa los datos</div>
+    <div class="info-banner" style="margin-bottom:14px">
+      <div class="info-banner-icon">📝</div>
+      <div>
+        <div class="info-banner-title">¿Cómo formo g(x)?</div>
+        <div class="info-banner-text">Despeja x de la ecuación. Ejemplo: si tienes x³ − x − 2 = 0, puedes reescribir como x = (x+2)^(1/3), entonces g(x) = (x+2)^(1/3)</div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <div class="field-label">Función g(x) de iteración ${tooltip('Esta NO es f(x). Es la función despejada. Ejemplo: si f(x)=x²-2, g(x)=sqrt(2).')}</div>
+        <input id="pf-gx" value="(x + 2)^(1/3)">
+        <div class="field-hint">Para x³−x−2=0, usamos g(x) = (x+2)^(1/3)</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Valor inicial x₀</div>
+        <input id="pf-x0" type="number" step="any" value="1.5">
+      </div>
+      <div class="field">
+        <div class="field-label">Tolerancia</div>
+        <input id="pf-tol" type="number" step="any" value="0.0001">
+      </div>
+      <div class="field">
+        <div class="field-label">Máx. iteraciones</div>
+        <input id="pf-maxiter" type="number" step="1" value="100">
+      </div>
+    </div>
+    <div class="error-msg" id="pf-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcPF()">▶ Calcular</button>
+      <button class="btn btn-ghost" onclick="rPuntoFijo()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="pf-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Punto fijo</div><div class="result-main-value" id="pf-root">—</div></div>
+      <div class="result-badge-big" id="pf-badge">x ≈ —</div>
+    </div>
+    <div class="results-interpret" id="pf-interpret"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">x*</div><div class="stat-value" id="pf-root2">—</div></div>
+      <div class="stat"><div class="stat-label">g(x*)</div><div class="stat-value" id="pf-groot">—</div></div>
+      <div class="stat"><div class="stat-label">Iteraciones</div><div class="stat-value" id="pf-iters">—</div></div>
+      <div class="stat"><div class="stat-label">Error final</div><div class="stat-value" id="pf-errval">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>x<sub>i</sub></th><th>g(x<sub>i</sub>)</th><th>Error %</th></tr></thead>
+      <tbody id="pf-table"></tbody></table>
+    </div>
+  </div>`;
+}
+
+function calcPF() {
+  clearErr('pf-err'); hideResults('pf-results');
+  const gx=$('pf-gx').value.trim();
+  const x0=parseFloat($('pf-x0').value);
+  const tol=parseFloat($('pf-tol').value), maxI=parseInt($('pf-maxiter').value);
+
+  if(!gx){setErr('pf-err','Ingresa la función g(x).');return;}
+  if(isNaN(x0)){setErr('pf-err','El valor inicial x₀ debe ser un número.');return;}
+  if(isNaN(tol)||tol<=0){setErr('pf-err','Tolerancia debe ser positiva.');return;}
+
+  let xi=x0, rows=[], conv=false;
+  for(let i=1;i<=maxI;i++){
+    const gxi=evalFn(gx,xi);
+    if(isNaN(gxi)||!isFinite(gxi)){setErr('pf-err',`g(x) no pudo evaluarse en x=${fmt(xi,4)}. El método puede estar divergiendo. Prueba con otra g(x) o un x₀ diferente.`);return;}
+    const err=i>1?Math.abs((gxi-xi)/(gxi||1))*100:100;
+    rows.push({i,xi,gxi,err});
+    if(err<tol){conv=true; xi=gxi; break;}
+    xi=gxi;
+    if(Math.abs(xi)>1e10){setErr('pf-err','El método diverge (los valores crecen infinitamente). Intenta despejar x de otra forma o usa otro método.');return;}
+  }
+  if(!conv) setErr('pf-err','Se alcanzó el máximo de iteraciones sin converger. El método puede divergir con esta g(x). Prueba despejar x de otra manera.');
+
+  const L=rows[rows.length-1];
+  $('pf-root').textContent=fmt(L.gxi);
+  $('pf-root2').textContent=fmt(L.gxi);
+  $('pf-badge').textContent=`x ≈ ${fmt(L.gxi,6)}`;
+  $('pf-groot').textContent=fmt(evalFn(gx,L.gxi));
+  $('pf-iters').textContent=rows.length;
+  $('pf-errval').textContent=fmt(L.err,4)+'%';
+  $('pf-interpret').textContent=conv?`El método convergió al punto fijo x* ≈ ${fmt(L.gxi,6)} en ${rows.length} iteraciones. En este punto, g(x*) ≈ x*, lo que confirma que es la solución.`:'No convergió completamente. Considera cambiar la forma de g(x).';
+  $('pf-table').innerHTML=rows.map((r,i)=>`
+    <tr ${i===rows.length-1?'class="row-final"':''}>
+      <td>${r.i}</td><td>${fmt(r.xi,8)}</td><td>${fmt(r.gxi,8)}</td>
+      <td>${i===0?'—':fmt(r.err,4)+'%'}</td>
+    </tr>`).join('');
+  showResults('pf-results');
+}
+
+// ─────────────────────────────────────────────
+// 6. GAUSS-SEIDEL
+// ─────────────────────────────────────────────
+function rGaussSeidel() {
+  $('main-content').innerHTML = methodHead('🔢','rgba(124,111,255,0.15)','Gauss-Seidel',
+    'Método iterativo para resolver sistemas de ecuaciones lineales (varias ecuaciones con varias incógnitas). Va ajustando cada variable usando los valores más recientes.',
+    'x<sub>i</sub> = (b<sub>i</sub> − Σa<sub>ij</sub>x<sub>j</sub>) / a<sub>ii</sub>',
+    ['Resolver sistemas de física, circuitos, estructuras'],
+    ['Requiere que la diagonal sea dominante para converger','Máximo 4 ecuaciones con 4 incógnitas aquí']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Configura el sistema</div>
+    <div class="info-banner" style="margin-bottom:14px">
+      <div class="info-banner-icon">📊</div>
+      <div>
+        <div class="info-banner-title">¿Cómo funciona la tabla?</div>
+        <div class="info-banner-text">Cada fila es una ecuación. Las columnas x, y, z son los coeficientes. La columna "| b" es el resultado de cada ecuación. Ej: 4x − y = 8 → fila: 4, −1, 8</div>
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="field">
+        <div class="field-label">Tamaño del sistema</div>
+        <select id="gs-n" onchange="renderGSMat()">
+          <option value="2">2 ecuaciones (2×2)</option>
+          <option value="3" selected>3 ecuaciones (3×3)</option>
+          <option value="4">4 ecuaciones (4×4)</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label">Tolerancia</div>
+        <input id="gs-tol" type="number" step="any" value="0.0001">
+      </div>
+      <div class="field">
+        <div class="field-label">Máx. iteraciones</div>
+        <input id="gs-maxiter" type="number" step="1" value="50">
+      </div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="field-label" style="margin-bottom:10px">Matriz aumentada [A|b]</div>
+      <div id="gs-matrix" style="overflow-x:auto"></div>
+    </div>
+    <div class="error-msg" id="gs-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcGS()">▶ Resolver sistema</button>
+      <button class="btn btn-example" onclick="fillGSEx()">📥 Cargar ejemplo</button>
+      <button class="btn btn-ghost" onclick="rGaussSeidel()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="gs-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Solución del sistema</div></div>
+    </div>
+    <div class="results-interpret" id="gs-interpret"></div>
+    <div class="stats-row" id="gs-sol-row"></div>
+    <div class="table-wrap">
+      <table><thead id="gs-thead"></thead><tbody id="gs-table"></tbody></table>
+    </div>
+  </div>`;
+  renderGSMat();
+}
+
+function renderGSMat() {
+  const n=parseInt($('gs-n').value);
+  const V=['x','y','z','w'];
+  let h=`<table style="border-collapse:collapse"><thead><tr>`;
+  for(let j=0;j<n;j++) h+=`<th style="padding:4px 6px;color:var(--text3);font-size:11px">${V[j]}</th>`;
+  h+=`<th style="padding:4px 6px;color:var(--accent);font-size:11px">| b</th></tr></thead><tbody>`;
+  for(let i=0;i<n;i++){
+    h+=`<tr>`;
+    for(let j=0;j<=n;j++) h+=`<td style="padding:3px 4px"><input id="gs-${i}-${j}" type="number" step="any" style="width:76px;padding:8px;text-align:center;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:13px" placeholder="0"></td>`;
+    h+=`</tr>`;
+  }
+  h+='</tbody></table>';
+  $('gs-matrix').innerHTML=h;
+}
+
+function fillGSEx() {
+  const n=parseInt($('gs-n').value);
+  const ex={2:[[4,-1,9],[2,3,7]],3:[[4,-1,0,8],[2,5,1,13],[-1,2,6,14]],4:[[10,2,1,0,14],[1,9,-1,0,9],[0,1,7,2,12],[0,1,2,8,14]]};
+  const d=ex[n];
+  for(let i=0;i<n;i++) for(let j=0;j<=n;j++){const e=$(`gs-${i}-${j}`);if(e)e.value=d[i][j];}
+}
+
+function calcGS() {
+  clearErr('gs-err'); hideResults('gs-results');
+  const n=parseInt($('gs-n').value);
+  const tol=parseFloat($('gs-tol').value), maxI=parseInt($('gs-maxiter').value);
+  if(isNaN(tol)||tol<=0){setErr('gs-err','La tolerancia debe ser positiva.');return;}
+  let A=[],b=[];
+  for(let i=0;i<n;i++){
+    A.push([]);
+    for(let j=0;j<n;j++){const v=parseFloat($(`gs-${i}-${j}`).value);if(isNaN(v)){setErr('gs-err',`Valor inválido en fila ${i+1}, columna ${j+1}. Todos los campos deben ser números.`);return;}A[i].push(v);}
+    const bv=parseFloat($(`gs-${i}-${n}`).value);
+    if(isNaN(bv)){setErr('gs-err',`El valor b de la fila ${i+1} no es válido.`);return;}
+    b.push(bv);
+  }
+  for(let i=0;i<n;i++) if(Math.abs(A[i][i])<1e-12){setErr('gs-err',`El coeficiente diagonal de la ecuación ${i+1} es cero. Reordena las ecuaciones para que los coeficientes más grandes estén en la diagonal.`);return;}
+  let dom=true;
+  for(let i=0;i<n;i++){let s=0;for(let j=0;j<n;j++)if(j!==i)s+=Math.abs(A[i][j]);if(Math.abs(A[i][i])<s)dom=false;}
+  if(!dom) setErr('gs-err','Advertencia: el sistema no es diagonalmente dominante (el coeficiente diagonal de alguna fila es menor que la suma de los otros). El método puede no converger.');
+
+  let x=new Array(n).fill(0), rows=[], conv=false;
+  for(let it=1;it<=maxI;it++){
+    const xO=[...x];
+    for(let i=0;i<n;i++){let s=b[i];for(let j=0;j<n;j++)if(j!==i)s-=A[i][j]*x[j];x[i]=s/A[i][i];}
+    const errs=x.map((xi,i)=>Math.abs((xi-xO[i])/(xi||1))*100);
+    const me=Math.max(...errs);
+    rows.push({it,x:[...x],errs,me});
+    if(me<tol){conv=true;break;}
+  }
+  if(!conv) setErr('gs-err','Se alcanzó el máximo de iteraciones. El sistema puede no haber convergido.');
+
+  const V=['x','y','z','w'];
+  const L=rows[rows.length-1];
+  $('gs-sol-row').innerHTML=L.x.map((xi,i)=>
+    `<div class="stat"><div class="stat-label">${V[i]}</div><div class="stat-value">${fmt(xi,6)}</div></div>`
+  ).join('')+`<div class="stat"><div class="stat-label">Iteraciones</div><div class="stat-value">${rows.length}</div></div>`;
+  $('gs-interpret').textContent=conv
+    ?`El sistema convergió en ${rows.length} iteraciones. Solución: ${L.x.map((xi,i)=>`${V[i]}=${fmt(xi,4)}`).join(', ')}.`
+    :'El método no convergió completamente. Verifica que el sistema sea diagonalmente dominante o prueba con Eliminación Gaussiana.';
+  $('gs-thead').innerHTML=`<tr><th>#</th>${L.x.map((_,i)=>`<th>${V[i]}</th>`).join('')}<th>Error máx %</th></tr>`;
+  $('gs-table').innerHTML=rows.map((r,i)=>`
+    <tr ${i===rows.length-1?'class="row-final"':''}>
+      <td>${r.it}</td>${r.x.map(xi=>`<td>${fmt(xi,6)}</td>`).join('')}<td>${fmt(r.me,4)}%</td>
+    </tr>`).join('');
+  showResults('gs-results');
+}
+
+// ─────────────────────────────────────────────
+// 7. ELIMINACIÓN GAUSSIANA
+// ─────────────────────────────────────────────
+function rGauss() {
+  $('main-content').innerHTML = methodHead('🧮','rgba(255,181,71,0.12)','Eliminación Gaussiana',
+    'Método directo (no iterativo) para resolver sistemas lineales. Transforma el sistema en forma triangular y luego resuelve por sustitución hacia atrás. Siempre da la solución exacta (dentro de los límites numéricos).',
+    'Ax = b → triangularización → sustitución hacia atrás',
+    ['Exacto y siempre termina','Ideal para sistemas pequeños o medianos'],
+    ['No hay garantía de convergencia porque es directo','Incluye pivoteo parcial para mayor estabilidad']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Ingresa el sistema</div>
+    <div class="info-banner" style="margin-bottom:14px">
+      <div class="info-banner-icon">📊</div>
+      <div>
+        <div class="info-banner-title">¿Cómo llenar la matriz?</div>
+        <div class="info-banner-text">Cada fila representa una ecuación. Las columnas son los coeficientes de x, y, z... y la última columna (| b) es el término independiente. Ejemplo: 2x + y − z = 8 → fila: 2, 1, −1, 8</div>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:14px">
+      <div class="field-label">Tamaño del sistema</div>
+      <select id="eg-n" onchange="renderEGMat()" style="background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:10px 14px;color:var(--text);font-family:var(--mono);font-size:14px;width:fit-content">
+        <option value="2">2 ecuaciones</option>
+        <option value="3" selected>3 ecuaciones</option>
+        <option value="4">4 ecuaciones</option>
+      </select>
+    </div>
+    <div id="eg-matrix" style="overflow-x:auto"></div>
+    <div class="error-msg" id="eg-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcEG()">▶ Resolver sistema</button>
+      <button class="btn btn-example" onclick="fillEGEx()">📥 Cargar ejemplo</button>
+      <button class="btn btn-ghost" onclick="rGauss()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="eg-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Solución exacta</div></div>
+    </div>
+    <div class="results-interpret" id="eg-interpret"></div>
+    <div class="stats-row" id="eg-sol-row"></div>
+    <div style="padding:16px 20px">
+      <div class="field-label" style="margin-bottom:10px">Pasos de eliminación</div>
+      <div id="eg-steps" style="font-family:var(--mono);font-size:12px;color:var(--text2);line-height:1.8"></div>
+    </div>
+  </div>`;
+  renderEGMat();
+}
+
+function renderEGMat() {
+  const n=parseInt($('eg-n').value);
+  const V=['x','y','z','w'];
+  let h=`<table style="border-collapse:collapse"><thead><tr>`;
+  for(let j=0;j<n;j++) h+=`<th style="padding:4px 6px;color:var(--text3);font-size:11px">${V[j]}</th>`;
+  h+=`<th style="padding:4px 6px;color:var(--accent);font-size:11px">| b</th></tr></thead><tbody>`;
+  for(let i=0;i<n;i++){
+    h+=`<tr>`;
+    for(let j=0;j<=n;j++) h+=`<td style="padding:3px 4px"><input id="eg-${i}-${j}" type="number" step="any" style="width:76px;padding:8px;text-align:center;background:var(--surface2);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:var(--mono);font-size:13px" placeholder="0"></td>`;
+    h+=`</tr>`;
+  }
+  h+='</tbody></table>';
+  $('eg-matrix').innerHTML=h;
+}
+
+function fillEGEx() {
+  const n=parseInt($('eg-n').value);
+  const ex={2:[[2,1,5],[1,3,10]],3:[[2,1,-1,8],[-3,-1,2,-11],[-2,1,2,-3]],4:[[2,1,0,0,3],[1,3,1,0,5],[0,1,4,1,7],[0,0,1,2,5]]};
+  const d=ex[n];
+  for(let i=0;i<n;i++) for(let j=0;j<=n;j++){const e=$(`eg-${i}-${j}`);if(e)e.value=d[i][j];}
+}
+
+function calcEG() {
+  clearErr('eg-err'); hideResults('eg-results');
+  const n=parseInt($('eg-n').value);
+  let A=[];
+  for(let i=0;i<n;i++){
+    A.push([]);
+    for(let j=0;j<=n;j++){const v=parseFloat($(`eg-${i}-${j}`).value);if(isNaN(v)){setErr('eg-err',`Valor inválido en fila ${i+1}, columna ${j+1}.`);return;}A[i].push(v);}
+  }
+  let steps=[];
+  for(let c=0;c<n;c++){
+    let mx=c;
+    for(let r=c+1;r<n;r++) if(Math.abs(A[r][c])>Math.abs(A[mx][c])) mx=r;
+    if(mx!==c){[A[c],A[mx]]=[A[mx],A[c]];steps.push(`↕ Intercambiar fila ${c+1} con fila ${mx+1}`);}
+    if(Math.abs(A[c][c])<1e-12){setErr('eg-err','El sistema no tiene solución única (pivote = 0 después del pivoteo).');return;}
+    for(let r=c+1;r<n;r++){
+      const f=A[r][c]/A[c][c];
+      if(Math.abs(f)<1e-15) continue;
+      for(let j=c;j<=n;j++) A[r][j]-=f*A[c][j];
+      steps.push(`F${r+1} ← F${r+1} − (${fmt(f,4)})·F${c+1}`);
+    }
+  }
+  const x=new Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){
+    x[i]=A[i][n];
+    for(let j=i+1;j<n;j++) x[i]-=A[i][j]*x[j];
+    x[i]/=A[i][i];
+  }
+  const V=['x','y','z','w'];
+  $('eg-sol-row').innerHTML=x.map((xi,i)=>`<div class="stat"><div class="stat-label">${V[i]}</div><div class="stat-value">${fmt(xi,6)}</div></div>`).join('');
+  $('eg-interpret').textContent=`Solución exacta encontrada: ${x.map((xi,i)=>`${V[i]} = ${fmt(xi,6)}`).join(', ')}. La eliminación gaussiana es un método directo, por lo que la solución es precisa dentro de los límites del punto flotante.`;
+  $('eg-steps').innerHTML=steps.map(s=>`<div style="padding:2px 0;border-bottom:1px solid var(--border)">${s}</div>`).join('')
+    +`<div style="margin-top:10px;color:var(--accent)">✓ Matriz triangular superior → sustitución hacia atrás completada</div>`;
+  showResults('eg-results');
+}
+
+// ─────────────────────────────────────────────
+// 8. LAGRANGE
+// ─────────────────────────────────────────────
+function rLagrange() {
+  $('main-content').innerHTML = methodHead('🌊','rgba(255,181,71,0.12)','Interpolación de Lagrange',
+    'Dado un conjunto de puntos conocidos (x, y), construye un polinomio que pase exactamente por todos ellos y te permite estimar el valor en cualquier otro punto.',
+    'P(x) = Σ y<sub>i</sub> · L<sub>i</sub>(x)',
+    ['Estimar temperatura a las 2:30 pm teniendo datos a las 2 y las 3','Calcular un precio intermedio entre datos de mercado'],
+    ['Exacto en los puntos dados','Puede oscilar (efecto Runge) con muchos puntos']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Ingresa los puntos conocidos</div>
+    <div class="info-banner" style="margin-bottom:14px">
+      <div class="info-banner-icon">📍</div>
+      <div>
+        <div class="info-banner-title">¿Qué datos necesito?</div>
+        <div class="info-banner-text">Una lista de pares (x, y) que ya conoces. Ejemplo: temperatura medida a las horas 0, 1, 2, 3. La interpolación estima valores entre esas mediciones.</div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <div class="field-label">Valores de x (separados por comas) ${tooltip('Los puntos donde ya tienes datos. Deben ser únicos (sin repetir).')}</div>
+        <input id="lg-xs" value="0, 1, 2, 3">
+        <div class="field-hint">Ejemplo: 0, 1, 2, 3 (horas del día)</div>
+      </div>
+      <div class="field form-full">
+        <div class="field-label">Valores de y correspondientes ${tooltip('El dato que mediste en cada punto x. Debe haber el mismo número que en x.')}</div>
+        <input id="lg-ys" value="1, 2, 5, 10">
+        <div class="field-hint">Ejemplo: 15, 18, 22, 27 (temperatura en °C)</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Valor x a interpolar ${tooltip('El punto donde quieres estimar el valor de y. Debe estar dentro del rango de tus datos.')}</div>
+        <input id="lg-xeval" type="number" step="any" value="1.5">
+        <div class="field-hint">Debe estar dentro del rango de tus x</div>
+      </div>
+    </div>
+    <div class="error-msg" id="lg-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcLag()">▶ Interpolar</button>
+      <button class="btn btn-ghost" onclick="rLagrange()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="lg-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Valor interpolado</div><div class="result-main-value" id="lg-pval">—</div></div>
+      <div class="result-badge-big" id="lg-badge">P(x) = —</div>
+    </div>
+    <div class="results-interpret" id="lg-interpret"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">x evaluado</div><div class="stat-value" id="lg-xval">—</div></div>
+      <div class="stat"><div class="stat-label">P(x)</div><div class="stat-value" id="lg-pval2">—</div></div>
+      <div class="stat"><div class="stat-label">Grado del polinomio</div><div class="stat-value" id="lg-deg">—</div></div>
+    </div>
+    <div style="padding:16px 20px">
+      <div class="field-label" style="margin-bottom:10px">Bases de Lagrange L<sub>i</sub>(x)</div>
+      <div id="lg-bases" style="font-family:var(--mono);font-size:12px;color:var(--text2)"></div>
+    </div>
+  </div>`;
+}
+
+function calcLag() {
+  clearErr('lg-err'); hideResults('lg-results');
+  const xs=$('lg-xs').value.split(',').map(s=>parseFloat(s.trim()));
+  const ys=$('lg-ys').value.split(',').map(s=>parseFloat(s.trim()));
+  const xev=parseFloat($('lg-xeval').value);
+
+  if(xs.some(isNaN)){setErr('lg-err','Los valores de x contienen datos inválidos. Asegúrate de separarlos con comas. Ej: 0, 1, 2, 3');return;}
+  if(ys.some(isNaN)){setErr('lg-err','Los valores de y contienen datos inválidos.');return;}
+  if(xs.length!==ys.length){setErr('lg-err',`Tienes ${xs.length} valores de x pero ${ys.length} de y. Deben ser la misma cantidad.`);return;}
+  if(xs.length<2){setErr('lg-err','Necesitas al menos 2 puntos para interpolación.');return;}
+  if(isNaN(xev)){setErr('lg-err','El valor x a interpolar no es válido.');return;}
+  if(new Set(xs).size!==xs.length){setErr('lg-err','Los valores de x deben ser únicos (sin repetir).');return;}
+
+  const n=xs.length;
+  let Px=0, bases=[];
+  for(let i=0;i<n;i++){
+    let Li=1, terms=[];
+    for(let j=0;j<n;j++){
+      if(j!==i){Li*=(xev-xs[j])/(xs[i]-xs[j]);terms.push(`(x−${xs[j]})/(${xs[i]}−${xs[j]})`);}
+    }
+    Px+=ys[i]*Li;
+    bases.push({i,Li,terms,yi:ys[i]});
+  }
+  $('lg-pval').textContent=fmt(Px,8);
+  $('lg-pval2').textContent=fmt(Px,8);
+  $('lg-badge').textContent=`P(${xev}) = ${fmt(Px,6)}`;
+  $('lg-xval').textContent=fmt(xev);
+  $('lg-deg').textContent=`${n-1}`;
+  $('lg-interpret').textContent=`Para x = ${xev}, el polinomio de grado ${n-1} estima y ≈ ${fmt(Px,6)}. Este valor es una estimación basada en los ${n} puntos dados. Si x está dentro del rango [${Math.min(...xs)}, ${Math.max(...xs)}], el resultado es confiable.`;
+  $('lg-bases').innerHTML=bases.map(b=>
+    `<div style="margin-bottom:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+      <span style="color:var(--accent)">L<sub>${b.i}</sub></span> = ${b.terms.join(' · ')} = <span style="color:var(--text3)">${fmt(b.Li,8)}</span>
+      &nbsp;&nbsp;→&nbsp;&nbsp; y<sub>${b.i}</sub> · L<sub>${b.i}</sub> = ${b.yi} × ${fmt(b.Li,6)} = <strong style="color:var(--text)">${fmt(b.yi*b.Li,8)}</strong>
+    </div>`).join('')
+    +`<div style="margin-top:10px;color:var(--accent);font-size:13px;">P(${xev}) = Suma de todos los términos = <strong>${fmt(Px,8)}</strong></div>`;
+  showResults('lg-results');
+}
+
+// ─────────────────────────────────────────────
+// 9. TRAPECIO
+// ─────────────────────────────────────────────
+function rTrapecio() {
+  $('main-content').innerHTML = methodHead('📦','rgba(255,140,179,0.12)','Regla del Trapecio',
+    'Aproxima el área bajo una curva f(x) entre dos límites usando trapecios. Dividir el intervalo en más subintervalos mejora la precisión.',
+    '∫f(x)dx ≈ h/2 · [f(x₀) + 2Σf(xᵢ) + f(xₙ)]',
+    ['Calcular trabajo realizado por una fuerza','Área bajo una curva de velocidad (= distancia)','Evaluar integrales que no tienen solución analítica'],
+    ['Más subintervalos = más precisión','Sencillo de entender y aplicar']
+  ) + `
+  <div class="card">
+    <div class="card-title"><span class="card-step-num">1</span> Define la integral</div>
+    <div class="info-banner" style="margin-bottom:14px">
+      <div class="info-banner-icon">📐</div>
+      <div>
+        <div class="info-banner-title">¿Qué calcula esto?</div>
+        <div class="info-banner-text">Calcula ∫<sub>a</sub><sup>b</sup> f(x) dx, es decir, el área bajo la curva de f(x) entre el punto a y el punto b. Se divide el intervalo en n trapecios y se suman sus áreas.</div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="field form-full">
+        <div class="field-label">Función f(x) ${tooltip('La función a integrar. Puedes usar sin, cos, sqrt, exp, log, pi, etc.')}</div>
+        <input id="tr-fx" value="sin(x)">
+        <div class="field-hint">Ejemplo: sin(x), x^2 + 1, exp(-x^2)</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Límite inferior a ${tooltip('El punto donde comienza la integración.')}</div>
+        <input id="tr-a" type="number" step="any" value="0">
+      </div>
+      <div class="field">
+        <div class="field-label">Límite superior b ${tooltip('El punto donde termina la integración.')}</div>
+        <input id="tr-b" type="number" step="any" value="3.14159">
+        <div class="field-hint">π ≈ 3.14159</div>
+      </div>
+      <div class="field">
+        <div class="field-label">Subintervalos n ${tooltip('Cuántos trapecios usar. Más trapecios = más precisión, pero más cómputo. Entre 10 y 100 es suficiente para la mayoría de casos.')}</div>
+        <input id="tr-n" type="number" step="1" min="1" value="10">
+        <div class="field-hint">10 es bueno para empezar, 100 para mayor precisión</div>
+      </div>
+    </div>
+    <div class="error-msg" id="tr-err"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="calcTrap()">▶ Calcular integral</button>
+      <button class="btn btn-example" onclick="()=>{$('tr-fx').value='sin(x)';$('tr-a').value=0;$('tr-b').value=3.14159;$('tr-n').value=10;}">📥 Ejemplo</button>
+      <button class="btn btn-ghost" onclick="rTrapecio()">↺ Limpiar</button>
+    </div>
+  </div>
+  <div class="results-box" id="tr-results">
+    <div class="results-top">
+      <div><div class="results-top-label">Integral aproximada</div><div class="result-main-value" id="tr-val">—</div></div>
+      <div class="result-badge-big" id="tr-badge">∫ ≈ —</div>
+    </div>
+    <div class="results-interpret" id="tr-interpret"></div>
+    <div class="stats-row">
+      <div class="stat"><div class="stat-label">Resultado ∫</div><div class="stat-value" id="tr-val2">—</div></div>
+      <div class="stat"><div class="stat-label">Paso h</div><div class="stat-value" id="tr-h">—</div></div>
+      <div class="stat"><div class="stat-label">Subintervalos</div><div class="stat-value" id="tr-ns">—</div></div>
+    </div>
+    <div class="table-wrap">
+      <table><thead><tr><th>i</th><th>x<sub>i</sub></th><th>f(x<sub>i</sub>)</th><th>Coef.</th><th>f·coef</th></tr></thead>
+      <tbody id="tr-table"></tbody></table>
+    </div>
+  </div>`;
+}
+
+function calcTrap() {
+  clearErr('tr-err'); hideResults('tr-results');
+  const fx=$('tr-fx').value.trim();
+  const a=parseFloat($('tr-a').value), b=parseFloat($('tr-b').value);
+  const n=parseInt($('tr-n').value);
+
+  if(!fx){setErr('tr-err','Ingresa la función f(x).');return;}
+  if(isNaN(a)){setErr('tr-err','El límite inferior no es válido.');return;}
+  if(isNaN(b)){setErr('tr-err','El límite superior no es válido.');return;}
+  if(a>=b){setErr('tr-err','El límite inferior debe ser menor que el superior. Ej: a=0, b=π');return;}
+  if(isNaN(n)||n<1){setErr('tr-err','El número de subintervalos debe ser al menos 1.');return;}
+  if(n>1000){setErr('tr-err','Máximo 1000 subintervalos para evitar sobrecarga del navegador.');return;}
+
+  const h=(b-a)/n;
+  let sum=0, rows=[];
+  for(let i=0;i<=n;i++){
+    const xi=a+i*h, fxi=evalFn(fx,xi);
+    if(isNaN(fxi)){setErr('tr-err',`f(x) no pudo evaluarse en x=${fmt(xi,4)}. Revisa la función.`);return;}
+    const coef=(i===0||i===n)?1:2;
+    sum+=coef*fxi;
+    rows.push({i,xi,fxi,coef,prod:coef*fxi});
+  }
+  const res=h/2*sum;
+
+  $('tr-val').textContent=fmt(res,8);
+  $('tr-val2').textContent=fmt(res,8);
+  $('tr-badge').textContent=`∫ ≈ ${fmt(res,6)}`;
+  $('tr-h').textContent=fmt(h,6);
+  $('tr-ns').textContent=n;
+  $('tr-interpret').textContent=`El área bajo la curva de f(x) entre x=${a} y x=${fmt(b,4)} es aproximadamente ${fmt(res,6)}. Con ${n} subintervalos y paso h=${fmt(h,6)}. Para ∫sin(x) de 0 a π, el valor exacto es 2.0000, por lo que puedes comparar la precisión.`;
+
+  const disp=rows.length>50?[...rows.slice(0,5),{sep:true},...rows.slice(-5)]:rows;
+  $('tr-table').innerHTML=disp.map(r=>{
+    if(r.sep) return `<tr><td colspan="5" style="text-align:center;color:var(--text3);font-style:italic;padding:10px">... ${rows.length-10} filas intermedias ...</td></tr>`;
+    return `<tr ${r.i===0||r.i===n?'class="row-final"':''}>
+      <td>${r.i}</td><td>${fmt(r.xi,6)}</td><td>${fmt(r.fxi,8)}</td>
+      <td style="color:var(--accent2)">${r.coef}</td><td>${fmt(r.prod,8)}</td>
+    </tr>`;
+  }).join('')+`<tr style="background:var(--surface2)">
+    <td colspan="4" style="text-align:right;padding:10px 14px;color:var(--text3)">∫ = h/2 × Σ = ${fmt(h,6)}/2 × ${fmt(sum,4)} =</td>
+    <td style="color:var(--accent);font-weight:700;font-size:14px">${fmt(res,8)}</td>
+  </tr>`;
+  showResults('tr-results');
+}
+</script>
+</body>
+</html>
